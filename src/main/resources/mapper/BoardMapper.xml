@@ -1,0 +1,99 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="board">
+
+   <insert id="insertUser" parameterType="org.example.react_article_back.dto.UserDto">
+       insert into react_article.users (user_id, user_pwd, created_at) values (#{userId}, #{userPwd}, now())
+   </insert>
+
+    <insert id="insertBoard" parameterType="org.example.react_article_back.dto.BoardDto">
+        insert into react_article.board (user_bno,board_title,board_content,created_at)
+        values (#{userBno}, #{boardTitle}, #{boardContent}, now())
+    </insert>
+
+    <select id="selectLoginUser" parameterType="string" resultType="org.example.react_article_back.dto.UserDto">
+        select user_bno,
+                user_id,
+                user_pwd,
+                created_at
+        from react_article.users
+        where user_id = #{userId}
+    </select>
+
+    <select id="selectBoardList" resultType="org.example.react_article_back.dto.BoardListDto">
+        select
+            b.board_bno as boardBno,
+            b.board_title as boardTitle,
+            u.user_id as userId,
+            b.created_at as createdAt
+        from react_article.board b
+        join react_article.users u
+        on b.user_bno = u.user_bno
+        order by b.board_bno desc
+    </select>
+
+    <select id="selectBoardDetail"
+            parameterType="int"
+            resultType="org.example.react_article_back.dto.BoardDetailDto">
+        SELECT
+            b.board_bno     AS boardBno,
+            b.board_title   AS boardTitle,
+            b.board_content AS boardContent,
+            u.user_id       AS userId,
+            b.created_at    AS createdAt
+        FROM react_article.board b
+                 JOIN react_article.users u
+                      ON b.user_bno = u.user_bno
+        WHERE b.board_bno = #{boardBno}
+    </select>
+
+    <update id="updateBoard" parameterType="org.example.react_article_back.dto.BoardUpdateRequestDto">
+        update react_article.board
+        set
+            board_title = #{boardTitle},
+            board_content = #{boardContent}
+        where board_bno = #{boardBno}
+        and user_bno = #{userBno}
+    </update>
+
+    <delete id="deleteBoard" parameterType="map">
+        delete from react_article.board
+        where board_bno = #{boardBno}
+        and user_bno = #{userBno}
+    </delete>
+
+    <insert id="insertComment" parameterType="org.example.react_article_back.dto.CommentDto">
+        insert into react_article.comments(user_bno, board_bno, comment_content)
+        values (#{userBno}, #{boardBno}, #{commentContent})
+    </insert>
+
+    <select id="selectCommentsByBoard" parameterType="map" resultType="org.example.react_article_back.dto.CommentListDto">
+        select
+            c.comment_bno as commentBno,
+            c.comment_content as commentContent,
+            u.user_id as userId,
+            c.created_at as createdAt
+        from react_article.comments c
+        join react_article.users u
+        on c.user_bno = u.user_bno
+        where c.board_bno = #{boardBno}
+        order by c.comment_bno desc
+    </select>
+
+    <update id="updateComment" parameterType="org.example.react_article_back.dto.CommentUpdateRequestDto">
+        update react_article.comments
+        set comment_content = #{commentContent}
+        where comment_bno = #{commentBno}
+        and user_bno = #{userBno}
+    </update>
+
+    <delete id="deleteComment" parameterType="map">
+        delete from react_article.comments
+        where comment_bno = #{commentBno}
+        and user_bno = #{userBno}
+    </delete>
+
+</mapper>
